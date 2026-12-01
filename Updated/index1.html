@@ -1313,6 +1313,124 @@ body.rm-open .canvas{display:grid;place-items:center;position:fixed;inset:0;top:
 #dlist.dl-cards .dvt{display:none}
 @media (max-width:1100px){#dlist.dl-cards .dgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:640px){#dlist.dl-cards{padding:16px 14px 18px}#dlist.dl-cards .dgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* shape row: same arrows and scrolling as the ring styles carousel; no scroll bar */
+#sD .dstrip{position:relative}
+#sD .dshapes{scroll-behavior:smooth;scrollbar-width:none;padding-bottom:10px}
+#sD .dshapes::-webkit-scrollbar{display:none}
+#sD .dstrip .rnav{top:18px}
+@media (max-width:640px){#sD .dstrip .rnav{display:none}}
+/* review: same card design as the ring popup, ring on the left, details on the right */
+.review{display:block}
+.rvc{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);margin-top:8px;background:var(--white);box-shadow:0 30px 70px -36px rgba(20,27,44,.45),0 0 0 1px var(--champ-line)}
+.rvc-media{--amb:#e9e5de;position:sticky;top:calc(64px + 16px);align-self:start;height:min(640px,calc(100dvh - 200px));min-height:420px;display:grid;place-items:center;overflow:hidden;background:radial-gradient(75% 60% at 50% 0,#fff 0,rgba(255,255,255,0) 72%),radial-gradient(120% 90% at 50% 46%,#fbf9f5 8%,var(--amb) 100%)}
+.rvc-media:has(.rvc-ring.y){--amb:#efe4cd}.rvc-media:has(.rvc-ring.r){--amb:#eed8cb}.rvc-media:has(.rvc-ring.p){--amb:#e5e3df}
+.rvc-ring{width:min(76%,52dvh);aspect-ratio:1}
+.rvc-ring img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}
+.rvc-code{position:absolute;top:20px;left:24px}
+.rvc-dia{position:absolute;left:22px;bottom:22px;display:flex;align-items:center;gap:12px;padding:8px 18px 8px 8px;border-radius:999px;background:rgba(255,255,255,.88);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 0 0 1px var(--champ-line),0 12px 24px -16px rgba(20,27,44,.4)}
+.rvc-dsh{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#f6f2ea;color:var(--midnight);box-shadow:0 0 0 1.5px var(--champ-lo)}
+.rvc-dia b{display:block;font-family:var(--serif);font-size:16px;font-weight:600;line-height:1.15}
+.rvc-dia small{font-size:11.5px;color:var(--soft)}
+.rvc-info{display:flex;flex-direction:column;min-width:0;border-left:1px solid var(--hair)}
+.rvc-head{padding:36px 36px 22px}
+.rvc-head .eyebrow{color:var(--champ-ink)}
+.rvc-head h3{margin:6px 0 0;font-size:clamp(30px,2.6vw,38px);line-height:1.05}
+.rvc-body{padding:2px 36px 28px;border-top:1px solid var(--hair)}
+.rvc-body .rv-gh:first-child{margin-top:18px}
+.rvc-foot{margin-top:auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;padding:20px 36px calc(20px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--hair);background:var(--white)}
+.rvc-tot{display:flex;flex-direction:column;gap:2px}
+.rvc-tot small{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--soft)}
+.rvc-tot b{font-family:var(--serif);font-size:clamp(30px,2.4vw,38px);font-weight:600;line-height:1;color:var(--ink)}
+.rvc-tot i{font-style:normal;font-size:12px;color:var(--soft)}
+.rvc-acts{display:flex;flex-wrap:wrap;gap:10px}
+.rvc-acts .btn{padding:14px 22px;white-space:nowrap}
+@media (max-width:900px){.rvc{grid-template-columns:1fr}.rvc-media{position:relative;top:auto;height:320px;min-height:0}.rvc-ring{width:min(70%,260px)}.rvc-info{border-left:0}.rvc-head,.rvc-body,.rvc-foot{padding-inline:20px}}
+/* on load, a shine sweeps across the blue strip once */
+.hero2::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.07) 44%,rgba(255,255,255,.38) 50%,rgba(255,255,255,.07) 56%,transparent 62%);background-size:260% 100%;background-position:100% 0}
+html.intro .hero2::after{animation:heroShine 1.5s .45s cubic-bezier(.4,.1,.2,1) both}
+@keyframes heroShine{0%{opacity:1;background-position:100% 0}100%{opacity:1;background-position:0 0}}
+/* review card: fixed height, the details scroll inside the card */
+.rvc{height:clamp(480px,calc(100dvh - 330px),720px);overflow:hidden}
+.rvc-media{position:relative;top:auto;align-self:stretch;height:auto;min-height:0}
+.rvc-info{min-height:0;overflow:hidden}
+.rvc-head{flex:none}
+.rvc-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--hair-2) transparent}
+.rvc-foot{flex:none;margin-top:0}
+@media (max-width:900px){.rvc{height:auto;overflow:visible}.rvc-media{height:300px}.rvc-info{overflow:visible}.rvc-body{overflow:visible}}
+/* generous spacing around each step title and its subtitle */
+.sec.stepsec{padding-top:72px}
+.acc-h{gap:8px}
+.acc-b{padding-top:10px}
+.acc-p{margin:0 auto 44px}
+@media (max-width:900px){.sec.stepsec{padding-top:44px}.acc-p{margin-bottom:28px}}
+/* review card: taller, and it pins under the strip so it is fully in view */
+.rvc{height:clamp(560px,calc(100dvh - 215px),880px)}
+#sE.stepsec{padding-top:40px}
+#sE .acc-p{margin-bottom:28px}
+.rvc-head{padding:28px 36px 18px}
+@media (max-width:900px){.rvc{height:auto}}
+/* review card: as long as its content; only the ring stays pinned while the page scrolls */
+.rvc{height:auto;overflow:visible;align-items:start}
+.rvc-media{position:sticky;top:calc(64px + 16px);align-self:start;height:min(640px,calc(100dvh - 200px));min-height:380px}
+.rvc-info{overflow:visible;min-height:0;align-self:stretch}
+.rvc-body{flex:none;overflow:visible}
+.rvc-foot{margin-top:0}
+@media (max-width:900px){.rvc-media{position:relative;top:auto;height:300px}}
+/* review: open layout, no card frame */
+.rvc{background:none;box-shadow:none;gap:0 clamp(32px,4.5vw,72px);margin-top:0}
+.rvc-info{border-left:0;background:none}
+.rvc-head{padding:6px 0 18px}
+.rvc-body{padding:0 0 24px;border-top:1px solid var(--hair)}
+.rvc-foot{padding:22px 0 8px;background:none;border-top:1px solid var(--hair);box-shadow:none}
+@media (max-width:900px){.rvc-head,.rvc-body,.rvc-foot{padding-inline:0}}
+/* review order: basic info, then the call to action, then the detailed specs */
+.rvc-facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:0 0 22px;border-block:1px solid var(--hair)}
+.rvc-facts div{padding:14px 12px 14px 0;min-width:0}
+.rvc-facts div+div{padding-left:14px;border-left:1px solid var(--hair)}
+.rvc-facts dt{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--soft);margin-bottom:4px}
+.rvc-facts dd{margin:0;font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rvc-foot{padding:0 0 28px;border-top:0}
+.rvc-body{padding-top:0;border-top:1px solid var(--hair)}
+.rvc-body .rv-gh:first-child{margin-top:26px}
+@media (max-width:1100px){.rvc-facts{grid-template-columns:repeat(2,minmax(0,1fr))}.rvc-facts div:nth-child(3){padding-left:0;border-left:0}.rvc-facts div:nth-child(n+3){border-top:1px solid var(--hair)}}
+/* total and order buttons sit in their own card */
+.rvc-foot{margin:0 0 30px;padding:22px 24px;background:var(--white);border:0;box-shadow:0 22px 44px -28px rgba(20,27,44,.45),0 0 0 1px var(--champ-line)}
+/* ring name, basic info and the order block share one card; full details sit below it */
+.rvc-card{margin:0 0 30px;padding:30px 30px 8px;background:var(--white);box-shadow:0 0 0 1px var(--champ-line)}
+.rvc-card .rvc-head{padding:0 0 18px}
+.rvc-card .rvc-facts{margin-bottom:0}
+.rvc-card .rvc-foot{margin:0;padding:22px 0 24px;box-shadow:none;background:none;border:0}
+.rvc-body{border-top:0}
+.rvc-body .rv-gh:first-child{margin-top:4px}
+@media (max-width:640px){.rvc-card{padding:22px 18px 4px}}
+/* footer: accepted payments, then the legal links */
+.site-foot{margin-top:24px;padding:44px var(--fx) 40px;border-top:1px solid var(--hair);background:var(--bg)}
+.site-foot .pay{list-style:none;margin:0 auto 26px;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:12px 14px}
+.site-foot .pay svg{display:block;border-radius:4px}
+.site-foot .legal{margin:0;display:flex;flex-wrap:wrap;justify-content:center;text-align:center;align-items:center;gap:6px 12px;font-size:13px;letter-spacing:.02em;color:var(--soft)}
+.site-foot .legal a{color:inherit;text-decoration:none;transition:color .2s}
+.site-foot .legal a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.site-foot .dot{color:var(--faint)}
+@media (max-width:640px){.site-foot{padding:32px 18px 28px}.site-foot .pay{gap:10px}.site-foot .legal{justify-content:center;text-align:center}}
+/* full details as an accordion */
+.rv-acc{border-bottom:1px solid var(--hair)}
+.rv-acc>summary{display:flex;align-items:center;gap:14px;padding:20px 0;cursor:pointer;list-style:none}
+.rv-acc>summary::-webkit-details-marker{display:none}
+.rv-acc .rv-at{font-family:var(--serif);font-size:22px;font-weight:600;line-height:1.1}
+.rv-acc>summary small{margin-left:auto;min-width:0;font-size:12.5px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rv-acc>summary .ic{flex:none;width:16px;height:16px;color:var(--champ-lo);transition:transform .25s}
+.rv-acc[open]>summary .ic{transform:rotate(180deg)}
+.rv-acc[open]>summary small{opacity:0}
+.rv-acc>summary:hover .rv-at{color:var(--accent)}
+.rv-acc>summary:focus-visible{outline:2px solid var(--champ-lo);outline-offset:3px}
+.rv-acc>dl,.rv-acc>.perks{margin:0 0 22px!important}
+.rv-acc .perks{border-inline:0}
+/* empty review: one wide, centred card */
+.rv-empty{display:grid;place-items:center;padding:44px 28px;text-align:center;background:var(--white);box-shadow:0 0 0 1px var(--champ-line)}
+.rv-empty p{margin:0;max-width:52ch;font-size:15px;line-height:1.6;color:var(--soft)}
+/* hero: the ring photo as the background, darkened a little so the title stays readable */
+.bhead{min-height:340px;display:flex;flex-direction:column;justify-content:center;padding:96px var(--fx) 88px;background:linear-gradient(180deg,rgba(8,10,30,.4),rgba(8,10,30,.58)),url("heroimg.jpg") 100% 61%/130% auto no-repeat,var(--midnight)}
+@media (max-width:900px){.bhead{min-height:260px;padding:60px var(--fx) 56px;background:linear-gradient(180deg,rgba(8,10,30,.5),rgba(8,10,30,.66)),url("heroimg.jpg") 38% 60%/cover no-repeat,var(--midnight)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 </style>
 
@@ -1375,7 +1493,7 @@ body.rm-open .canvas{display:grid;place-items:center;position:fixed;inset:0;top:
       <div class="acc-h"><span class="acc-n">2</span><span class="acc-t" data-done="Added">Choose your diamond</span></div><div class="acc-mini" id="miniD"></div><span id="accD" hidden></span><div class="acc-b"><p class="acc-p">Select your diamond type and shape, then explore available stones.</p>
       <div class="fgrid">
         <div class="field full"><span class="lab">Select diamond type</span><div id="dtypes"></div></div>
-        <div class="field full"><span class="lab">Select diamond shape</span><div class="dshapes" id="dshapes"></div></div>
+        <div class="field full"><span class="lab">Select diamond shape</span><div class="sstrip dstrip"><button class="rnav prev" data-dscroll="-1" aria-label="Previous shapes" hidden><svg class="ic"><use href="#i-back"/></svg></button><div class="dshapes" id="dshapes"></div><button class="rnav next" data-dscroll="1" aria-label="More shapes" hidden><svg class="ic"><use href="#i-arrow"/></svg></button></div></div>
       </div>
       <div class="dlist" id="dlist"></div>
       <div class="more" id="dMore"></div>
@@ -1710,14 +1828,14 @@ function syncCarat(){$("cMin").value=S.cMin;$("cMax").value=S.cMax;$("cMinIn").v
 function syncPrice(){$("dMinR").value=S.dMin;$("dPrice").value=S.dMax;$("dMinIn").value=S.dMin;$("dMaxIn").value=S.dMax;fill($("pDual"),S.dMin,S.dMax,500,60000)}
 /* natural shows its 10 shapes; lab grown shows 9 and a "See more" tile that opens all 29 */
 function shapeTiles(attr="shape"){
-  const all=S.dLab?SHAPES:NAT_SHAPES,open=!S.dLab||S.shMore||all.indexOf(S.dShape)>8,list=open?all:all.slice(0,9);
-  return list.map(sh=>`<button class="dsh" data-${attr}="${sh}" aria-pressed="${S.dShape===sh}">${shapeSVG(sh,34)}<span>${shapeName(sh)}</span></button>`).join("")+(S.dLab?`<button class="dsh dsh-more" data-shmore aria-expanded="${open}">${open?`<span class="pm">−</span><span>See less</span>`:`<span class="pm">+${all.length-9}</span><span>See more</span>`}</button>`:"");
+  const car=attr==="shape",all=S.dLab?SHAPES:NAT_SHAPES,open=car||!S.dLab||S.shMore||all.indexOf(S.dShape)>8,list=open?all:all.slice(0,9);
+  return list.map(sh=>`<button class="dsh" data-${attr}="${sh}" aria-pressed="${S.dShape===sh}">${shapeSVG(sh,34)}<span>${shapeName(sh)}</span></button>`).join("")+(S.dLab&&!car?`<button class="dsh dsh-more" data-shmore aria-expanded="${open}">${open?`<span class="pm">−</span><span>See less</span>`:`<span class="pm">+${all.length-9}</span><span>See more</span>`}</button>`:"");
 }
 const DSORTS=[["price-asc","Price: Low to high"],["price-desc","Price: High to low"],["carat-asc","Carat: Low to high"],["carat-desc","Carat: High to low"]];
 function renderDiamondCtl(){
   const OR=[[false,"Natural","A naturally formed diamond, mined from the earth."],[true,"Lab grown","Same beauty, a more sustainable choice."]];
   $("dtypes").innerHTML=`<div class="otabs" role="tablist" aria-label="Diamond origin">${OR.map(([v,t])=>`<button class="otab" role="tab" data-lab="${v}" aria-selected="${S.dLab===v}">${ORIGIN_ICONS[v]}<span>${t}</span></button>`).join("")}</div>`;
-  $("dshapes").innerHTML=shapeTiles();
+  {const g0=$("dshapes"),sl=g0.scrollLeft,sb=g0.style.scrollBehavior;g0.style.scrollBehavior="auto";g0.innerHTML=shapeTiles();g0.scrollLeft=sl;g0.style.scrollBehavior=sb;dNav()}
   syncCarat();syncPrice();
   $("dclar").innerHTML=CLAR.map(c=>`<button class="grade" data-clar="${c}" aria-pressed="${S.clar.includes(c)}">${c}</button>`).join("");
   $("dcol").innerHTML=COLS.map(c=>`<button class="grade" data-col="${c}" aria-pressed="${S.col.includes(c)}">${c}</button>`).join("");
@@ -1775,6 +1893,9 @@ function dNotch(){
   if(ok)box.style.setProperty("--nx",(a.left+a.width/2-b.left)+"px")
 }
 addEventListener("resize",dNotch);
+function dNav(){const g=$("dshapes"),m=g.scrollWidth-g.clientWidth,pv=document.querySelector(".dstrip .rnav.prev"),nx=document.querySelector(".dstrip .rnav.next");if(!pv||!nx)return;pv.hidden=g.scrollLeft<4;nx.hidden=g.scrollLeft>m-4||m<4}
+$("dshapes").addEventListener("scroll",dNav,{passive:true});addEventListener("resize",dNav);
+if(window.ResizeObserver){const rs=new ResizeObserver(()=>dNav());rs.observe($("dshapes"))}
 /* whenever the card or the type tiles appear or change size (a step opening by any route), the arrow finds its tile */
 if(window.ResizeObserver){const ro=new ResizeObserver(()=>dNotch());ro.observe($("dlist"));ro.observe($("dtypes"))}
 /* ---------- step 3 ---------- */
@@ -1783,8 +1904,10 @@ function specRows(){
   return [["Setting",`${ST(s.style).name}`,"sB"],["Metal",metalName(),"sC"],...(S.metal==="w"?[["Rhodium plated","Yes"]]:[]),["Band Width",`${s.bw} mm`],["Ring Size",String(S.size),"sC"],["Engraving",S.engr?`“${S.engr.replace(/</g,"&lt;")}”`:"—"],["Diamond",d?`${d.ct.toFixed(2)} ct ${shapeName(d.shape)} · ${d.col} ${d.clar}`:"Not chosen","sD"]];
 }
 const ORDER_SETTING="Setting order placed · confirmation sent",HINT_INFO="Opens the existing hint form, so someone special gets a gentle nudge";
+const rvOpen=new Set(["set"]);
+document.addEventListener("toggle",e=>{const d=e.target;if(d&&d.dataset&&d.dataset.accId)d.open?rvOpen.add(d.dataset.accId):rvOpen.delete(d.dataset.accId)},true);
 function renderReview(){
-  if(!S.setting){$("review").innerHTML=`<p style="margin:0;color:var(--soft)">Pick a setting above to start. Your choices will come together here.</p>`;return}
+  if(!S.setting){$("review").innerHTML=`<div class="rv-empty"><p>Pick a setting above to start. Your choices will come together here.</p></div>`;return}
   const s=SET(S.setting),d=S.diamond&&DM(S.diamond),tot=sPrice(s)+(d?d.price:0);
   const GO={"Style":"sB","Metal":"sC","Ring Size":"sC","Center shape":"sD"};
   const row=(k,v,act)=>`<div class="rv-row"><dt>${k}</dt><dd>${v}</dd>${act||"<span></span>"}</div>`;
@@ -1792,11 +1915,21 @@ function renderReview(){
   const dRows=d?[["Diamond",diaTitle(d)],["Stock number",copyHTML(d.sku)],["Shape",shapeName(d.shape)],["Carat",d.ct.toFixed(2)+" ct"],["Cut",d.cut],["Color",d.col],["Clarity",d.clar],["Fluorescence",d.fluor],["Polish",d.polish],["Symmetry",d.sym],["Type",d.lab?"Lab grown":"Natural"],["Certificate",`${d.cert} · <span class="num">${d.certNo}</span> <button class="link" data-info="Opens the ${d.cert} grading report ${d.certNo}">View certificate</button>`]].map(([k,v],n)=>row(k,v,n===0?`<button class="link" data-jump="sD">Edit</button>`:"")).join("")
     +`<details class="rv-prop"><summary>Proportions &amp; measurements<svg class="ic"><use href="#i-chev"/></svg></summary>${[["Table",d.table+"%"],["Depth",d.depth+"%"],["L/W ratio",d.lw.toFixed(2)],["Measurements",d.mm],["Girdle",d.girdle],["Culet",d.culet]].map(([k,v])=>row(k,v)).join("")}</details>`
     :`<div class="rv-row rv-flag"><dt>Diamond</dt><dd><b>Not chosen yet</b><small>Add a center stone, or order the setting on its own.</small></dd><button class="link" data-jump="sD">Add a diamond</button></div>`;
-  $("review").innerHTML=`<div class="rv-main"><span class="eyebrow rv-gh">Setting</span><dl style="margin:0">${sRows.join("")}</dl><span class="eyebrow rv-gh">Diamond</span><dl style="margin:0">${dRows}</dl>
-     <div class="perks"><div><svg class="ic"><use href="#i-ship"/></svg>Free insured shipping</div><div><svg class="ic"><use href="#i-made"/></svg>Made-to-order</div><div><svg class="ic"><use href="#i-parcel"/></svg>8 Day delivery if you order today</div><div><svg class="ic"><use href="#i-guarantee"/></svg>Diamond value guarantee</div></div>
-     <div class="rv-more"><button class="btn ghost" data-hint>Drop a hint</button></div></div>
-   <aside class="rv-sum"><div class="rv-img ${famCls()}"><img src="${img(s)}" alt="${ringTitle(s)}"><span class="rv-code">${codeHTML(s.no)}</span></div><span class="eyebrow">Summary</span><div class="rv-line"><span>Setting · ${ringTitle(s)}</span><span class="num">${money(sPrice(s))}</span></div><div class="rv-line"><span>Diamond</span><span class="num">${d?money(d.price):"Not included"}</span></div>
-     <div class="rv-line rv-tot"><span>Total</span><span class="num">${money(tot)}</span></div></aside>`;
+  const foot=d?`<button class="btn" data-info="Order placed · confirmation sent">Place order <svg class="ic"><use href="#i-arrow"/></svg></button>`:`<button class="btn" data-jump="sD">Choose a diamond <svg class="ic"><use href="#i-arrow"/></svg></button><button class="btn ghost" data-info="${ORDER_SETTING}">Order setting only</button>`;
+  $("review").innerHTML=`<div class="rvc">
+    <div class="rvc-media"><div class="rvc-ring ${famCls()}"><img src="${img(s)}" alt="${ringTitle(s)}"></div><span class="rvc-code">${codeHTML(s.no)}</span>${d?`<span class="rvc-dia"><span class="rvc-dsh">${shapeSVG(d.shape,26)}</span><span><b>${d.ct.toFixed(2)} ct ${shapeName(d.shape)}</b><small>${d.col} · ${d.clar} · ${d.cut}</small></span></span>`:""}</div>
+    <div class="rvc-info">
+      <div class="rvc-card">
+      <div class="rvc-head"><span class="eyebrow">Your ring</span><h3>${ringTitle(s)}</h3></div>
+      <dl class="rvc-facts"><div><dt>Style</dt><dd>${ST(s.style).name}</dd></div><div><dt>Metal</dt><dd>${metalName()}</dd></div><div><dt>Ring size</dt><dd>${S.size}</dd></div><div><dt>Diamond</dt><dd>${d?`${d.ct.toFixed(2)} ct ${shapeName(d.shape)}`:"Not chosen"}</dd></div></dl>
+      <div class="rvc-foot"><div class="rvc-tot"><small>Total</small><b class="num">${money(tot)}</b></div><div class="rvc-acts">${foot}<button class="btn ghost" data-hint>Drop a hint</button></div></div>
+      </div>
+      <div class="rvc-body"><span class="eyebrow rv-gh">Full details</span>
+        <details class="rv-acc" data-acc-id="set" ${rvOpen.has("set")?"open":""}><summary><span class="rv-at">Setting</span><small>${ST(s.style).name} · ${metalName()}</small><svg class="ic"><use href="#i-chev"/></svg></summary><dl style="margin:0">${sRows.join("")}</dl></details>
+        <details class="rv-acc" data-acc-id="dia" ${rvOpen.has("dia")?"open":""}><summary><span class="rv-at">Diamond</span><small>${d?`${d.ct.toFixed(2)} ct ${shapeName(d.shape)} · ${d.cert}`:"Not chosen yet"}</small><svg class="ic"><use href="#i-chev"/></svg></summary><dl style="margin:0">${dRows}</dl></details>
+        <details class="rv-acc" data-acc-id="ship" ${rvOpen.has("ship")?"open":""}><summary><span class="rv-at">Shipping &amp; guarantee</span><small>Free insured shipping</small><svg class="ic"><use href="#i-chev"/></svg></summary><div class="perks"><div><svg class="ic"><use href="#i-ship"/></svg>Free insured shipping</div><div><svg class="ic"><use href="#i-made"/></svg>Made-to-order</div><div><svg class="ic"><use href="#i-parcel"/></svg>8 Day delivery if you order today</div><div><svg class="ic"><use href="#i-guarantee"/></svg>Diamond value guarantee</div></div></details>
+      </div>
+    </div></div>`;
 }
 /* ---------- canvas ---------- */
 /* ---------- diamond mode on the canvas: the stone being looked at, in five views ---------- */
@@ -2138,6 +2271,7 @@ document.addEventListener("click",e=>{
   if(d.rfm){const i=S.rMetals.indexOf(d.rfm);i>=0?S.rMetals.splice(i,1):S.rMetals.push(d.rfm);S.rShown=1;renderRF();renderRings();return}
   if(d.rclear!==undefined){S.rMetals=[];S.rMin=S.rMax=null;S.rShown=1;if(!$("rfd").hidden)renderRF();renderRings();return}
   if(d.rmore!==undefined){S.rShown++;renderRings();return}
+  if(d.dscroll){const g=$("dshapes");g.scrollBy({left:+d.dscroll*g.clientWidth*.8,behavior:"smooth"});return}
   if(d.rscroll){const g=$("styles");g.scrollBy({left:+d.rscroll*g.clientWidth*.8,behavior:"smooth"});return}
   if(d.shmore!==undefined){S.shMore=!S.shMore;if(!S.shMore&&SHAPES.indexOf(S.dShape)>8)S.dShape="round";renderDiamondCtl();renderDiamonds();return}
   if(d.cmpview!==undefined){S.cmpView=!S.cmpView;renderCompare();return}

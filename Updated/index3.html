@@ -1497,6 +1497,12 @@ html.intro .hero2::after{animation:heroShine 1.5s .45s cubic-bezier(.4,.1,.2,1) 
 #dlist.dl-cards .dvt{display:none}
 @media (max-width:1100px){#dlist.dl-cards .dgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:640px){#dlist.dl-cards{padding:16px 14px 18px}#dlist.dl-cards .dgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* shape row: same arrows and scrolling as the ring styles carousel; no scroll bar */
+#sD .dstrip{position:relative}
+#sD .dshapes{scroll-behavior:smooth;scrollbar-width:none;padding-bottom:10px}
+#sD .dshapes::-webkit-scrollbar{display:none}
+#sD .dstrip .rnav{top:18px}
+@media (max-width:640px){#sD .dstrip .rnav{display:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 </style>
 
@@ -1562,7 +1568,7 @@ html.intro .hero2::after{animation:heroShine 1.5s .45s cubic-bezier(.4,.1,.2,1) 
       <div class="acc-h"><span class="acc-n">2</span><span class="acc-t" data-done="Added">Choose your diamond</span></div><div class="acc-mini" id="miniD"></div><span id="accD" hidden></span><div class="acc-b"><p class="acc-p">Select your diamond type and shape, then explore available stones.</p>
       <div class="fgrid">
         <div class="field full"><span class="lab">Select diamond type</span><div id="dtypes"></div></div>
-        <div class="field full"><span class="lab">Select diamond shape</span><div class="dshapes" id="dshapes"></div></div>
+        <div class="field full"><span class="lab">Select diamond shape</span><div class="sstrip dstrip"><button class="rnav prev" data-dscroll="-1" aria-label="Previous shapes" hidden><svg class="ic"><use href="#i-back"/></svg></button><div class="dshapes" id="dshapes"></div><button class="rnav next" data-dscroll="1" aria-label="More shapes" hidden><svg class="ic"><use href="#i-arrow"/></svg></button></div></div>
       </div>
       <div class="dlist" id="dlist"></div>
       <div class="more" id="dMore"></div>
@@ -1903,14 +1909,14 @@ function syncCarat(){$("cMin").value=S.cMin;$("cMax").value=S.cMax;$("cMinIn").v
 function syncPrice(){$("dMinR").value=S.dMin;$("dPrice").value=S.dMax;$("dMinIn").value=S.dMin;$("dMaxIn").value=S.dMax;fill($("pDual"),S.dMin,S.dMax,500,60000)}
 /* natural shows its 10 shapes; lab grown shows 9 and a "See more" tile that opens all 29 */
 function shapeTiles(attr="shape"){
-  const all=S.dLab?SHAPES:NAT_SHAPES,open=!S.dLab||S.shMore||all.indexOf(S.dShape)>8,list=open?all:all.slice(0,9);
-  return list.map(sh=>`<button class="dsh" data-${attr}="${sh}" aria-pressed="${S.dShape===sh}">${shapeSVG(sh,34)}<span>${shapeName(sh)}</span></button>`).join("")+(S.dLab?`<button class="dsh dsh-more" data-shmore aria-expanded="${open}">${open?`<span class="pm">−</span><span>See less</span>`:`<span class="pm">+${all.length-9}</span><span>See more</span>`}</button>`:"");
+  const car=attr==="shape",all=S.dLab?SHAPES:NAT_SHAPES,open=car||!S.dLab||S.shMore||all.indexOf(S.dShape)>8,list=open?all:all.slice(0,9);
+  return list.map(sh=>`<button class="dsh" data-${attr}="${sh}" aria-pressed="${S.dShape===sh}">${shapeSVG(sh,34)}<span>${shapeName(sh)}</span></button>`).join("")+(S.dLab&&!car?`<button class="dsh dsh-more" data-shmore aria-expanded="${open}">${open?`<span class="pm">−</span><span>See less</span>`:`<span class="pm">+${all.length-9}</span><span>See more</span>`}</button>`:"");
 }
 const DSORTS=[["price-asc","Price: Low to high"],["price-desc","Price: High to low"],["carat-asc","Carat: Low to high"],["carat-desc","Carat: High to low"]];
 function renderDiamondCtl(){
   const OR=[[false,"Natural","A naturally formed diamond, mined from the earth."],[true,"Lab grown","Same beauty, a more sustainable choice."]];
   $("dtypes").innerHTML=`<div class="otabs" role="tablist" aria-label="Diamond origin">${OR.map(([v,t])=>`<button class="otab" role="tab" data-lab="${v}" aria-selected="${S.dLab===v}">${ORIGIN_ICONS[v]}<span>${t}</span></button>`).join("")}</div>`;
-  $("dshapes").innerHTML=shapeTiles();
+  {const g0=$("dshapes"),sl=g0.scrollLeft,sb=g0.style.scrollBehavior;g0.style.scrollBehavior="auto";g0.innerHTML=shapeTiles();g0.scrollLeft=sl;g0.style.scrollBehavior=sb;dNav()}
   syncCarat();syncPrice();
   $("dclar").innerHTML=CLAR.map(c=>`<button class="grade" data-clar="${c}" aria-pressed="${S.clar.includes(c)}">${c}</button>`).join("");
   $("dcol").innerHTML=COLS.map(c=>`<button class="grade" data-col="${c}" aria-pressed="${S.col.includes(c)}">${c}</button>`).join("");
@@ -1968,6 +1974,9 @@ function dNotch(){
   if(ok)box.style.setProperty("--nx",(a.left+a.width/2-b.left)+"px")
 }
 addEventListener("resize",dNotch);
+function dNav(){const g=$("dshapes"),m=g.scrollWidth-g.clientWidth,pv=document.querySelector(".dstrip .rnav.prev"),nx=document.querySelector(".dstrip .rnav.next");if(!pv||!nx)return;pv.hidden=g.scrollLeft<4;nx.hidden=g.scrollLeft>m-4||m<4}
+$("dshapes").addEventListener("scroll",dNav,{passive:true});addEventListener("resize",dNav);
+if(window.ResizeObserver){const rs=new ResizeObserver(()=>dNav());rs.observe($("dshapes"))}
 /* whenever the card or the type tiles appear or change size (a step opening by any route), the arrow finds its tile */
 if(window.ResizeObserver){const ro=new ResizeObserver(()=>dNotch());ro.observe($("dlist"));ro.observe($("dtypes"))}
 /* ---------- step 3 ---------- */
@@ -2434,6 +2443,7 @@ document.addEventListener("click",e=>{
   if(d.rfm){const i=S.rMetals.indexOf(d.rfm);i>=0?S.rMetals.splice(i,1):S.rMetals.push(d.rfm);S.rShown=1;renderRF();renderRings();return}
   if(d.rclear!==undefined){S.rMetals=[];S.rMin=S.rMax=null;S.rShown=1;if(!$("rfd").hidden)renderRF();renderRings();return}
   if(d.rmore!==undefined){S.rShown++;renderRings();return}
+  if(d.dscroll){const g=$("dshapes");g.scrollBy({left:+d.dscroll*g.clientWidth*.8,behavior:"smooth"});return}
   if(d.rscroll){const g=$("styles");g.scrollBy({left:+d.rscroll*g.clientWidth*.8,behavior:"smooth"});return}
   if(d.shmore!==undefined){S.shMore=!S.shMore;if(!S.shMore&&SHAPES.indexOf(S.dShape)>8)S.dShape="round";renderDiamondCtl();renderDiamonds();return}
   if(d.cmpview!==undefined){S.cmpView=!S.cmpView;renderCompare();return}
