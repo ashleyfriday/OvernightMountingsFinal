@@ -1303,6 +1303,16 @@ body.rm-open .canvas{display:grid;place-items:center;position:fixed;inset:0;top:
 #dtypes .otab span{line-height:1.25;text-align:center}
 #dtypes .otab[aria-selected="true"]{background:var(--white);color:var(--ink);font-weight:500;box-shadow:inset 0 0 0 1.5px var(--accent)}
 #dtypes .otab[aria-selected="true"] svg{color:var(--accent);filter:drop-shadow(0 2px 3px rgba(43,55,83,.28))}
+/* natural diamonds: one big card, five per row, with a notch pointing at the chosen shape (same as the rings) */
+#dlist.dl-cards{position:relative;margin-top:16px;padding:22px 22px 24px;background:linear-gradient(180deg,#fff,#fcfaf6);box-shadow:inset 0 0 0 1px var(--hair),0 18px 30px -28px rgba(20,27,44,.35)}
+#dlist.dl-cards::before,#dlist.dl-cards::after{content:"";position:absolute;left:var(--nx,50%);clip-path:polygon(50% 0,100% 100%,0 100%);opacity:0;transition:left .35s var(--ease),opacity .25s;pointer-events:none}
+#dlist.dl-cards::before{top:-10px;width:22px;height:11px;margin-left:-11px;background:var(--hair)}
+#dlist.dl-cards::after{top:-9px;width:20px;height:10px;margin-left:-10px;background:#fff}
+#dlist.dl-cards.has-n::before,#dlist.dl-cards.has-n::after{opacity:1}
+#dlist.dl-cards .dgrid{grid-template-columns:repeat(5,minmax(0,1fr));gap:24px 18px}
+#dlist.dl-cards .dvt{display:none}
+@media (max-width:1100px){#dlist.dl-cards .dgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:640px){#dlist.dl-cards{padding:16px 14px 18px}#dlist.dl-cards .dgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 </style>
 
@@ -1578,7 +1588,7 @@ function toast(t){const el=$("toast");el.textContent=t;el.hidden=false;clearTime
 
 /* ---------- state ---------- */
 const S={setting:null,metal:"w",kt:"18",band:"comfort",width:"2.0",prong:"classic",finish:"polish",engr:"",size:6,
-  tRows:0,saved:[],cmpOpen:false,cmpView:false,diamond:null,dMin:500,dMax:60000,dLab:false,dShape:"round",shMore:false,cMin:STORE.carat[0],cMax:STORE.carat[1],clar:[],col:[],cut:[],dShown:8,dSort:STORE.diamondSort,
+  tRows:0,saved:[],cmpOpen:false,cmpView:false,diamond:null,dMin:500,dMax:60000,dLab:false,dShape:"round",shMore:false,cMin:STORE.carat[0],cMax:STORE.carat[1],clar:[],col:[],cut:[],dShown:10,dSort:STORE.diamondSort,
   dq:"",rStyle:"solitaire",rSort:STORE.ringSort,rq:"",rMetals:[],rMin:null,rMax:null,rShown:1,
   mode:"none",detail:false,spin:false,view:"front",step:0,open:{sB:true,sD:false,sE:false}};
 try{const v=JSON.parse(localStorage.getItem("studio-saved")||"[]");if(Array.isArray(v))S.saved=v}catch(e){}
@@ -1747,15 +1757,26 @@ let dView="list";try{if(localStorage.getItem("studio-dview")==="grid")dView="gri
 const VIEWBTN=(v,ic,l)=>`<button class="dvb" data-dview="${v}" aria-pressed="${dView===v}" aria-label="${l}" title="${l}"><svg class="ic"><use href="#${ic}"/></svg></button>`;
 function openDF(on){$("dfd").hidden=!on;document.body.style.overflow=on?"hidden":"";if(on)updQ()}
 function renderDiamonds(){
-  const l=dFiltered(),grid=dView==="grid",tick=`<span class="rk"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>`;
+  const l=dFiltered(),grid=true,tick=`<span class="rk"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>`;
   const head=`<div class="dlhead"><div><b>Available diamonds</b><span>${activeFilters().length?`${l.length} match your filters`:`${l.length} diamond${l.length===1?"":"s"}`}</span></div><div class="dltools"><label class="rsort"><span>Sort by</span><select id="dSort">${DSORTS.map(([k,t])=>`<option value="${k}" ${S.dSort===k?"selected":""}>${t}</option>`).join("")}</select></label><button class="rfbtn" data-dfilters aria-haspopup="dialog"><svg class="ic"><use href="#i-filter"/></svg>Filters${activeFilters().length?`<span class="cnt num">${activeFilters().length}</span>`:""}</button><div class="dvt" role="group" aria-label="View">${VIEWBTN("list","i-list","List view")}${VIEWBTN("grid","i-grid","Grid view")}</div></div></div><div class="dfchips" id="qVal" aria-live="polite"></div>`+(grid?"":`<div class="dcols"><span></span><span>Shape</span><span>Carat</span><span class="hm">Color</span><span class="hm">Clarity</span><span class="hm">Cut</span><span>Price</span><span></span></div>`);
   const row=d=>`<button class="drow" data-dia="${d.id}" aria-pressed="${S.diamond===d.id}">${diaThumb(d)}<span><span>${shapeName(d.shape)}</span><span class="tag">${d.lab?"Lab grown":"Natural"} · <span class="dcert" role="link" tabindex="0" data-cert="${d.id}">${d.cert} certificate</span></span></span><span class="num dcar">${d.ct.toFixed(2)} ct</span><span class="hm">${d.col}</span><span class="hm">${d.clar}</span><span class="hm">${d.cut}</span><span class="pr num">${money(d.price)}</span>${tick}</button>`;
-  const card=d=>`<button class="dcard" data-dia="${d.id}" aria-pressed="${S.diamond===d.id}">${diaThumb(d)}${tick}<span class="dct num">${d.ct.toFixed(2)} ct ${shapeName(d.shape)}</span><span class="dq">${d.col} · ${d.clar} · ${d.cut}</span><span class="tag">${d.lab?"Lab grown":"Natural"} · <span class="dcert" role="link" tabindex="0" data-cert="${d.id}">${d.cert} certificate</span></span><span class="pr num">${money(d.price)}</span></button>`;
+  const card=d=>`<button class="dcard" data-dia="${d.id}" aria-pressed="${S.diamond===d.id}">${diaThumb(d)}${tick}<span class="dct num">${d.ct.toFixed(2)} ct ${shapeName(d.shape)}</span><span class="dq">${d.col} · ${d.clar} · ${d.cut}</span><span class="pr num">${money(d.price)}</span></button>`;
   $("dlist").innerHTML=head+(l.length?(grid?`<div class="dgrid">${l.slice(0,S.dShown).map(card).join("")}</div>`:l.slice(0,S.dShown).map(row).join(""))
     :`<p style="color:var(--soft);padding:18px 0">No ${S.dLab?"lab-grown":"natural"} ${shapeName(S.dShape).toLowerCase()} diamonds match your filters. ${activeFilters().length?`<button class="link" data-qclear>Clear filters</button>`:""}</p>`);
   updQ();if(cvMode==="diamond"&&S.setting)renderDM();
-  $("dMore").innerHTML=l.length>S.dShown?`<button class="link" data-dmore>Show ${Math.min(8,l.length-S.dShown)} more</button>`:"";
+  $("dMore").innerHTML=l.length>S.dShown?`<button class="link" data-dmore>Load more</button>`:"";
+  $("dlist").classList.add("dl-cards");dNotch();
 }
+/* the card's notch points at the chosen diamond type, like the notch on the rings card */
+function dNotch(){
+  const box=$("dlist"),c=document.querySelector('#dtypes .otab[aria-selected="true"]');if(!box)return;
+  const a=c&&c.getBoundingClientRect(),b=box.getBoundingClientRect(),ok=!!a&&a.width>0&&b.width>0;
+  box.classList.toggle("has-n",ok);
+  if(ok)box.style.setProperty("--nx",(a.left+a.width/2-b.left)+"px")
+}
+addEventListener("resize",dNotch);
+/* whenever the card or the type tiles appear or change size (a step opening by any route), the arrow finds its tile */
+if(window.ResizeObserver){const ro=new ResizeObserver(()=>dNotch());ro.observe($("dlist"));ro.observe($("dtypes"))}
 /* ---------- step 3 ---------- */
 function specRows(){
   const d=S.diamond&&DM(S.diamond),s=SET(S.setting);
@@ -1993,7 +2014,7 @@ function renderAcc(){
 }
 function advanceFromSetting(){const n=`${ringTitle(SET(S.setting))} is in your ring`;if(S.diamond)openReview(true);else focusStep("sD");toast(S.diamond?n+". Review it below":n+". Now choose a diamond")}
 /* moving to another step: jump there without a visible scroll, and let the step settle in */
-function focusStep(id,scroll=true){const was=STEPIDS.find(k=>S.open[k]);STEPIDS.forEach(k=>S.open[k]=k===id);renderAcc();renderSide();
+function focusStep(id,scroll=true){const was=STEPIDS.find(k=>S.open[k]);STEPIDS.forEach(k=>S.open[k]=k===id);renderAcc();renderSide();dNotch();
   if(scroll){const el=$(id);scrollToEl(el,true);if(was!==id){el.classList.remove("step-in");void el.offsetWidth;el.classList.add("step-in");setTimeout(()=>el.classList.remove("step-in"),600)}}}
 /* scroll so the element sits just under the pinned header in its compact state */
 function scrollToEl(el,instant){const off=64+16;scrollTo({top:Math.max(0,el.getBoundingClientRect().top+scrollY-off),behavior:instant?"instant":"smooth"})}
@@ -2080,7 +2101,7 @@ document.addEventListener("keydown",e=>{const c=e.target.closest&&e.target.close
 document.addEventListener("click",e=>{
   const t=e.target.closest("button");if(!t)return;const d=t.dataset;
   if(d.copy){copyCode(d.copy);return}
-  if(d.dq){const dm=DM(DIAMONDS.find(x=>x.certNo===d.dq).id);S.dq=d.dq;S.dLab=dm.lab;S.dShape=dm.shape;S.dShown=8;$("rq").value="";openHS(false);$("hsRes").hidden=true;renderDiamondCtl();renderDiamonds();focusStep("sD");toast(`Showing ${dm.cert} certificate ${dm.certNo}`);return}
+  if(d.dq){const dm=DM(DIAMONDS.find(x=>x.certNo===d.dq).id);S.dq=d.dq;S.dLab=dm.lab;S.dShape=dm.shape;S.dShown=10;$("rq").value="";openHS(false);$("hsRes").hidden=true;renderDiamondCtl();renderDiamonds();focusStep("sD");toast(`Showing ${dm.cert} certificate ${dm.certNo}`);return}
   if(d.sizeguide!==undefined){openSize($("szm").hidden);return}
   if(d.szm){document.querySelectorAll("[data-szm]").forEach(b=>b.setAttribute("aria-selected",b.dataset.szm===d.szm));$("szStrip").hidden=d.szm!=="strip";$("szRing").hidden=d.szm!=="ring";if(d.szm==="ring")setTimeout(()=>$("szDia").focus(),30);return}
   if(d.usesize){S.size=+d.usesize;openSize(false);renderFields();if(!$("dpm").hidden)renderDP();renderSide();renderReview();if(S.detail)renderDetail();toast(`Ring size ${S.size} selected`);return}
@@ -2090,7 +2111,7 @@ document.addEventListener("click",e=>{
   if(d.cfmyes!==undefined){const k=cfmKey;$("cfm").hidden=true;cfmKey=null;if(!k)return;if(k==="p")S.metal="p";else{S.kt=k.slice(0,2);S.metal=k[2]}renderAll();toast(`Metal changed to ${metalName()}`);return}
   if(d.cvmode){setCvMode(d.cvmode);return}
   if(d.dszct){dszSet(+d.dszct);return}
-  if(d.dszgo!==undefined){const c=dmCt;S.dq="";S.cMin=+Math.max(.5,c-.1).toFixed(2);S.cMax=+Math.min(3.5,c+.1).toFixed(2);S.dShown=8;renderDiamondCtl();renderDiamonds();toast(`Showing diamonds from ${S.cMin.toFixed(2)} to ${S.cMax.toFixed(2)} ct`);return}
+  if(d.dszgo!==undefined){const c=dmCt;S.dq="";S.cMin=+Math.max(.5,c-.1).toFixed(2);S.cMax=+Math.min(3.5,c+.1).toFixed(2);S.dShown=10;renderDiamondCtl();renderDiamonds();toast(`Showing diamonds from ${S.cMin.toFixed(2)} to ${S.cMax.toFixed(2)} ct`);return}
   if(d.dmview){dmView=d.dmview;dmSpin=false;renderDM();return}
   if(d.hint!==undefined){openHint(true);return}
   if(d.hintclose!==undefined){openHint(false);return}
@@ -2140,30 +2161,30 @@ document.addEventListener("click",e=>{
   if(d.prong){S.prong=d.prong;renderFields();renderReview();renderSide();renderRings();return}
   if(d.finish){S.finish=d.finish;renderFields();renderReview();renderSide();renderRings();return}
   if(d.band){S.band=d.band;renderFields();renderReview();renderSide();renderRings();return}
-  if(d.lab){S.dLab=d.lab==="true";if(!S.dLab&&!NAT_SHAPES.includes(S.dShape))S.dShape="round";S.dShown=8;renderDiamondCtl();renderDiamonds();return}
-  if(d.shape){S.dShape=d.shape;S.dShown=8;renderDiamondCtl();renderDiamonds();return}
-  if(d.clar){const i=S.clar.indexOf(d.clar);i>=0?S.clar.splice(i,1):S.clar.push(d.clar);S.dShown=8;renderDiamondCtl();renderDiamonds();return}
-  if(d.cut){const i=S.cut.indexOf(d.cut);i>=0?S.cut.splice(i,1):S.cut.push(d.cut);S.dShown=8;renderDiamondCtl();renderDiamonds();return}
-  if(d.qclear!==undefined){S.dq="";S.clar=[];S.col=[];S.cut=[];[S.cMin,S.cMax]=CFULL;[S.dMin,S.dMax]=PFULL;S.dShown=8;renderDiamondCtl();renderDiamonds();return}
-  if(d.qrm){const k=d.qrm;if(k==="dq")S.dq="";else if(k==="carat")[S.cMin,S.cMax]=CFULL;else if(k==="price")[S.dMin,S.dMax]=PFULL;else S[k]=[];S.dShown=8;renderDiamondCtl();renderDiamonds();return}
-  if(d.col){const i=S.col.indexOf(d.col);i>=0?S.col.splice(i,1):S.col.push(d.col);S.dShown=8;renderDiamondCtl();renderDiamonds();return}
+  if(d.lab){S.dLab=d.lab==="true";if(!S.dLab&&!NAT_SHAPES.includes(S.dShape))S.dShape="round";S.dShown=10;renderDiamondCtl();renderDiamonds();return}
+  if(d.shape){S.dShape=d.shape;S.dShown=10;renderDiamondCtl();renderDiamonds();return}
+  if(d.clar){const i=S.clar.indexOf(d.clar);i>=0?S.clar.splice(i,1):S.clar.push(d.clar);S.dShown=10;renderDiamondCtl();renderDiamonds();return}
+  if(d.cut){const i=S.cut.indexOf(d.cut);i>=0?S.cut.splice(i,1):S.cut.push(d.cut);S.dShown=10;renderDiamondCtl();renderDiamonds();return}
+  if(d.qclear!==undefined){S.dq="";S.clar=[];S.col=[];S.cut=[];[S.cMin,S.cMax]=CFULL;[S.dMin,S.dMax]=PFULL;S.dShown=10;renderDiamondCtl();renderDiamonds();return}
+  if(d.qrm){const k=d.qrm;if(k==="dq")S.dq="";else if(k==="carat")[S.cMin,S.cMax]=CFULL;else if(k==="price")[S.dMin,S.dMax]=PFULL;else S[k]=[];S.dShown=10;renderDiamondCtl();renderDiamonds();return}
+  if(d.col){const i=S.col.indexOf(d.col);i>=0?S.col.splice(i,1):S.col.push(d.col);S.dShown=10;renderDiamondCtl();renderDiamonds();return}
   if(d.dfilters!==undefined){openDF($("dfd").hidden);return}
   if(d.dview){dView=d.dview;try{localStorage.setItem("studio-dview",dView)}catch(e){}renderDiamonds();return}
-  if(d.dmore!==undefined){S.dShown+=8;renderDiamonds();return}
+  if(d.dmore!==undefined){S.dShown+=10;renderDiamonds();return}
   if(d.dia&&!t.closest("#canvas")){openDiaRM(d.dia);return}
   if(d.dia){S.diamond=S.diamond===d.dia?null:d.dia;renderDiamonds();renderReview();renderSide();
     if(S.diamond){const dm=DM(S.diamond),n=`${dm.ct.toFixed(2)} ct ${shapeName(dm.shape)} added`;if(S.setting){dPrev=null;renderCanvas();toast(n)}else toast(n+". Pick a setting for it next");if(t.id==="cvCta")setTimeout(()=>focusStep(S.setting?"sE":"sB"),0)}return}
   if(d.view){S.view=d.view;S.spin=false;renderCanvas();if(S.detail)renderDetail();return}
   if(d.dspin!==undefined){S.spin=!S.spin;S.view="front";renderCanvas();renderDetail();return}
 });
-const carat=()=>{let a=+$("cMin").value,b=+$("cMax").value;if(a>b)[a,b]=[b,a];S.cMin=a;S.cMax=b;syncCarat();S.dShown=8;renderDiamonds()};
-const dprice=()=>{let a=+$("dMinR").value,b=+$("dPrice").value;if(a>b)[a,b]=[b,a];S.dMin=a;S.dMax=b;syncPrice();S.dShown=8;renderDiamonds()};
+const carat=()=>{let a=+$("cMin").value,b=+$("cMax").value;if(a>b)[a,b]=[b,a];S.cMin=a;S.cMax=b;syncCarat();S.dShown=10;renderDiamonds()};
+const dprice=()=>{let a=+$("dMinR").value,b=+$("dPrice").value;if(a>b)[a,b]=[b,a];S.dMin=a;S.dMax=b;syncPrice();S.dShown=10;renderDiamonds()};
 $("cMin").oninput=carat;$("cMax").oninput=carat;$("dMinR").oninput=dprice;$("dPrice").oninput=dprice;
 /* typed ranges apply when the shopper leaves the box or presses Enter */
 const typedRange=(a,b,lo,hi,dp)=>{let x=parseFloat(a),y=parseFloat(b);x=isNaN(x)?lo:Math.max(lo,Math.min(hi,x));y=isNaN(y)?hi:Math.max(lo,Math.min(hi,y));if(x>y)[x,y]=[y,x];return [+x.toFixed(dp),+y.toFixed(dp)]};
-$("cMinIn").onchange=$("cMaxIn").onchange=()=>{[S.cMin,S.cMax]=typedRange($("cMinIn").value,$("cMaxIn").value,.5,3.5,2);syncCarat();S.dShown=8;renderDiamonds()};
-$("dMinIn").onchange=$("dMaxIn").onchange=()=>{[S.dMin,S.dMax]=typedRange($("dMinIn").value,$("dMaxIn").value,500,60000,0);syncPrice();S.dShown=8;renderDiamonds()};
-document.addEventListener("change",e=>{if(e.target.id==="dSort"){S.dSort=e.target.value;S.dShown=8;renderDiamonds()}});
+$("cMinIn").onchange=$("cMaxIn").onchange=()=>{[S.cMin,S.cMax]=typedRange($("cMinIn").value,$("cMaxIn").value,.5,3.5,2);syncCarat();S.dShown=10;renderDiamonds()};
+$("dMinIn").onchange=$("dMaxIn").onchange=()=>{[S.dMin,S.dMax]=typedRange($("dMinIn").value,$("dMaxIn").value,500,60000,0);syncPrice();S.dShown=10;renderDiamonds()};
+document.addEventListener("change",e=>{if(e.target.id==="dSort"){S.dSort=e.target.value;S.dShown=10;renderDiamonds()}});
 $("spinBtn").onclick=()=>{if($("canvas").classList.contains("dmode")){dmSpin=!dmSpin;renderDM();return}S.spin=!S.spin;S.view="front";renderCanvas()};
 /* the photo stays up until the 360 video has actually started, then they crossfade */
 $("spinVid").onplaying=()=>{if(S.spin)$("stage").classList.add("vid-on")};
