@@ -1431,6 +1431,17 @@ html.intro .hero2::after{animation:heroShine 1.5s .45s cubic-bezier(.4,.1,.2,1) 
 /* hero: the ring photo as the background, darkened a little so the title stays readable */
 .bhead{min-height:340px;display:flex;flex-direction:column;justify-content:center;padding:96px var(--fx) 88px;background:linear-gradient(180deg,rgba(8,10,30,.4),rgba(8,10,30,.58)),url("heroimg.jpg") 100% 61%/130% auto no-repeat,var(--midnight)}
 @media (max-width:900px){.bhead{min-height:260px;padding:60px var(--fx) 56px;background:linear-gradient(180deg,rgba(8,10,30,.5),rgba(8,10,30,.66)),url("heroimg.jpg") 38% 60%/cover no-repeat,var(--midnight)}}
+/* bottom bar: chosen items are named, and a reset icon sits beside Review */
+.tsteps .tn{display:inline-block;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom;font-weight:600;color:var(--accent)}
+.tsteps li[data-i] button{white-space:nowrap}
+.tsteps li.ts-reset{margin-left:4px}
+.tsteps li.ts-reset::before{display:none!important}
+.tsteps li.ts-reset button{display:grid;place-items:center;width:32px;height:32px;padding:0;border-radius:50%;color:var(--soft);box-shadow:inset 0 0 0 1px var(--hair-2);transition:color .2s,box-shadow .2s,background .2s}
+.tsteps li.ts-reset button:hover{color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.tsteps li.ts-reset button.arm{background:#8a3a26;color:#fff;box-shadow:none}
+.tsteps .tip::after{top:auto;bottom:calc(100% + 14px);left:50%;right:auto;transform:translate(-50%,4px)}
+.tsteps .tip:hover::after,.tsteps .tip:focus-visible::after{transform:translate(-50%,0)}
+@media (max-width:760px){.tsteps .tn,.tsteps .tc{display:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 </style>
 
@@ -1476,7 +1487,7 @@ html.intro .hero2::after{animation:heroShine 1.5s .45s cubic-bezier(.4,.1,.2,1) 
 
     <div class="bhead" id="sBuild"><h1 class="btitle">Create your own signature</h1><p class="bsub">Discover a design you love, or create a ring that's uniquely yours.</p></div>
     <nav class="tsteps" id="tsteps" aria-label="Steps">
-      <ol><li data-i="1"><button data-acc="sB"><b>1</b>Setting</button></li><li data-i="2"><button data-acc="sD"><b>2</b>Diamond</button></li><li data-i="3"><button data-acc="sE"><b>3</b>Review</button></li></ol>
+      <ol><li data-i="1"><button data-acc="sB"><b>1</b>Setting</button></li><li data-i="2"><button data-acc="sD"><b>2</b>Diamond</button></li><li data-i="3"><button data-acc="sE"><b>3</b>Review</button></li><li class="ts-reset" id="tsReset" hidden><button class="tip" data-tip="Reset" data-reset aria-label="Reset"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.5-5.8L4 8.5"/><path d="M4 4v4.5h4.5"/></svg></button></li></ol>
     <button class="vr" id="vrBtn" data-rmopen hidden><svg class="ic"><use href="#i-expand"/></svg>View ring</button>
     </nav>
     <div class="cbar" id="cbar" hidden></div>
@@ -1709,6 +1720,7 @@ const S={setting:null,metal:"w",kt:"18",band:"comfort",width:"2.0",prong:"classi
   tRows:0,saved:[],cmpOpen:false,cmpView:false,diamond:null,dMin:500,dMax:60000,dLab:false,dShape:"round",shMore:false,cMin:STORE.carat[0],cMax:STORE.carat[1],clar:[],col:[],cut:[],dShown:10,dSort:STORE.diamondSort,
   dq:"",rStyle:"solitaire",rSort:STORE.ringSort,rq:"",rMetals:[],rMin:null,rMax:null,rShown:1,
   mode:"none",detail:false,spin:false,view:"front",step:0,open:{sB:true,sD:false,sE:false}};
+const S0=JSON.stringify(S);
 try{const v=JSON.parse(localStorage.getItem("studio-saved")||"[]");if(Array.isArray(v))S.saved=v}catch(e){}
 const tick=`<span class="check"><svg viewBox="0 0 24 24"><use href="#i-check"/></svg></span>`;
 const FIN_SW={polish:"linear-gradient(120deg,#fdfdfd,#d9dce1 45%,#fafafa 60%,#c7cbd1)",matte:"linear-gradient(120deg,#ecebe8,#e2e0dc)",brushed:"repeating-linear-gradient(100deg,#e6e5e2 0 1px,#d6d4cf 1px 2px)",hammered:"radial-gradient(circle at 30% 40%,#f4f3f1 0 18%,transparent 19%),radial-gradient(circle at 70% 60%,#f1f0ee 0 16%,transparent 17%),#d8d6d1"};
@@ -2136,7 +2148,11 @@ function renderAcc(){
   $("accE").textContent=s?`${money(sPrice(SET(S.setting))+(d?d.price:0))}${d?"":" · diamond not chosen"}`:"Not ready yet";
   const cur=S.open.sE&&!S.open.sB&&!S.open.sD?3:S.open.sD&&!S.open.sB?2:1;
   $("sB").classList.toggle("done",!!s);$("sD").classList.toggle("done",!!d);
-  [...$("tsteps").querySelectorAll("li")].forEach((li,i)=>{li.classList.toggle("cur",i+1===cur);li.classList.toggle("done",(i===0&&!!s)||(i===1&&!!d))});
+  [...$("tsteps").querySelectorAll("li[data-i]")].forEach((li,i)=>{li.classList.toggle("cur",i+1===cur);li.classList.toggle("done",(i===0&&!!s)||(i===1&&!!d))});
+  /* the bar names what has been chosen: "Setting: The Aurelia", "Diamond: 0.57 ct Round" */
+  {const bs=$("tsteps").querySelectorAll("button[data-acc]"),nm=(lab,v)=>v?`${lab}<span class="tc">: </span><span class="tn">${v}</span>`:lab;
+   bs[0].innerHTML=`<b>1</b>${nm("Setting",s?ringTitle(s):"")}`;bs[1].innerHTML=`<b>2</b>${nm("Diamond",d?`${d.ct.toFixed(2)} ct ${shapeName(d.shape)}`:"")}`;
+   $("tsReset").hidden=!(s||d)}
   S.step=cur;
   syncDOnly();
   if(!!S.open.sD!==lastSD){lastSD=!!S.open.sD;dPrev=null;dmView="photo";const to=lastSD||keepDM?"diamond":"ring";keepDM=false;if(S.setting)cvSwitch(to);else cvMode=to}
@@ -2144,6 +2160,13 @@ function renderAcc(){
   const sc=$("sCta"),dc=$("dCta"),arrow=` <svg class="ic"><use href="#i-arrow"/></svg>`;
   if(s&&d){sc.innerHTML="Review your ring"+arrow;delete sc.dataset.acc;sc.dataset.review=""}else{sc.innerHTML="Continue to Diamond"+arrow;delete sc.dataset.review;sc.dataset.acc="sD"}
   if(!s&&d){dc.innerHTML="Continue to Setting"+arrow;delete dc.dataset.review;dc.dataset.acc="sB";dc.dataset.next=""}else{dc.innerHTML="Review &amp; place order"+arrow;delete dc.dataset.acc;delete dc.dataset.next;dc.dataset.review=""}
+}
+/* start over: back to the first step with nothing chosen (saved designs are kept) */
+function resetAll(){
+  const saved=S.saved;Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,JSON.parse(S0),{saved});
+  openRM(false);if(S.detail)setDetail(false);dPrev=null;dpopen=false;cvMode="ring";dmView="photo";dmSpin=false;lastSD=false;
+  if($("rq"))$("rq").value="";
+  renderAll();focusStep("sB",false);scrollTo({top:0,behavior:"smooth"});toast("Started over. Pick a setting to begin");
 }
 function advanceFromSetting(){const n=`${ringTitle(SET(S.setting))} is in your ring`;if(S.diamond)openReview(true);else focusStep("sD");toast(S.diamond?n+". Review it below":n+". Now choose a diamond")}
 /* moving to another step: jump there without a visible scroll, and let the step settle in */
@@ -2280,6 +2303,7 @@ document.addEventListener("click",e=>{
   if(d.dpclose!==undefined){openDP(false);return}
   if(d.dppick){S.diamond=d.dppick;openDP(false);renderDiamonds();renderReview();renderSide();renderDetail();toast("Diamond added to your ring");return}
   if(d.surprise!==undefined){surprise();return}
+  if(d.reset!==undefined){const b=t;if(b.dataset.arm){clearTimeout(b._t);delete b.dataset.arm;b.classList.remove("arm");b.dataset.tip="Reset";resetAll();return}b.dataset.arm="1";b.classList.add("arm");b.dataset.tip="Click again to reset";b._t=setTimeout(()=>{delete b.dataset.arm;b.classList.remove("arm");b.dataset.tip="Reset"},3000);return}
   if(d.rmclose!==undefined){openRM(false);return}
   if(d.rmopen!==undefined){openRM(true);return}
   if(d.pick){const fromList=!!t.closest("#rgrid");pick(d.pick);if(!S.detail)openRM(true);if(fromList)return;if(!$("trm").hidden)openTrend(false);if(S.detail){renderDetail();$("detail").scrollTop=0}return}
